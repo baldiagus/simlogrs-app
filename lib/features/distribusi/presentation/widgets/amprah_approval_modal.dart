@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -179,10 +180,8 @@ class _AmprahApprovalModalState extends ConsumerState<AmprahApprovalModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Column(
+                        AppQuantityRow(
+                          information: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
@@ -199,8 +198,7 @@ class _AmprahApprovalModalState extends ConsumerState<AmprahApprovalModal> {
                                   ),
                                 ],
                               ),
-                            const SizedBox(height: 8),
-                            AppQuantityStepper(
+                          control: AppQuantityStepper(
                               min: 0,
                               max: item.jumlahDiminta,
                               value: quota,
@@ -210,7 +208,6 @@ class _AmprahApprovalModalState extends ConsumerState<AmprahApprovalModal> {
                                 });
                               },
                             ),
-                          ],
                         ),
                         if (isBackorder) ...[
                           const SizedBox(height: 6),

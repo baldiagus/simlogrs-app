@@ -142,7 +142,11 @@ class _AppQuantityStepperState extends State<AppQuantityStepper> {
       padding: const EdgeInsets.all(8),
     );
 
-    return Container(
+    return Align(
+      alignment: Alignment.centerRight,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Container(
       decoration: BoxDecoration(
         color: AppColors.canvas,
         borderRadius: BorderRadius.circular(10),
@@ -207,6 +211,7 @@ class _AppQuantityStepperState extends State<AppQuantityStepper> {
             },
           );
         },
+      ),
       ),
     );
   }

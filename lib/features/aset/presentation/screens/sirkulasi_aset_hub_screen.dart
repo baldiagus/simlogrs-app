@@ -216,7 +216,7 @@ class _SirkulasiAsetHubScreenState extends ConsumerState<SirkulasiAsetHubScreen>
               foregroundColor: AppColors.surface,
               icon: const Icon(LucideIcons.plus, size: 18),
               label: Text('Pinjam Aset Baru',
-                  style: Theme.of(context).textTheme.labelLarge),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white)),
             )
           : null,
       body: TabBarView(

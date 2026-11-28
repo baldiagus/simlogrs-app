@@ -102,7 +102,7 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
   @override
   void initState() {
     super.initState();
-    _itemDrafts = widget.po.items.map((item) {
+    _itemDrafts = widget.po.items.where((item) => item.sisaKebutuhan > 0).map((item) {
       return InboundItemDraft(
         poItem: item,
         jumlahDiterima: item.sisaKebutuhan,
@@ -153,6 +153,7 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
 
   /// Memvalidasi wewenang, status PO, dan isian item lalu mengirim penerimaan ke server; sukses menutup layar dengan hasil `true`.
   Future<void> _submit() async {
+    if (_itemDrafts.isEmpty) return;
     final user = ref.read(authStateProvider).user;
     if (!(user?.canReceiveInbound ?? false)) {
       AppToast.error(context, 'Anda tidak memiliki wewenang untuk menerima PO gudang.');
@@ -223,6 +224,7 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
 
   /// Membuka sheet penolakan kiriman fisik vendor; jika berhasil ditolak, menutup layar dengan hasil `true`.
   Future<void> _tolakKiriman() async {
+    if (_itemDrafts.isEmpty) return;
     final rejected = await ModalTolakPenerimaanSheet.show(
       context,
       po: widget.po,
@@ -296,6 +298,29 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).user;
+    final completedItems = widget.po.items.where((item) => item.sisaKebutuhan <= 0).toList();
+    final completedSection = ExpansionTile(
+      title: Text('Sudah Diterima Lengkap (${completedItems.length} Item)'),
+      children: [
+        for (final item in completedItems)
+          ListTile(
+            leading: const Icon(LucideIcons.checkCheck, color: AppColors.success),
+            title: Text(item.namaBarang),
+            subtitle: Text('${item.jumlahSudahDiterima} / ${item.jumlahDipesan} ${item.satuan}'),
+            trailing: const Text('Lengkap', style: TextStyle(color: AppColors.success)),
+          ),
+      ],
+    );
+    if (_itemDrafts.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Terima PO: ${widget.po.kodePo}')),
+        body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+          const Text('Seluruh barang pada PO ini sudah diterima lengkap.'),
+          const SizedBox(height: 16),
+          if (completedItems.isNotEmpty) completedSection,
+        ])),
+      );
+    }
     final gudangs = ref.watch(masterGudangListProvider);
     final gudangId = _targetGudangId(user);
     final validGudang = gudangId != null && !gudangs.isLoading && !gudangs.hasError &&
@@ -305,7 +330,7 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
         : const AsyncValue<List<RakModel>>.data([]);
     final validRacks = !rakListAsync.isLoading && !rakListAsync.hasError &&
         (rakListAsync.asData?.value.isNotEmpty ?? false);
-    final canSave = validGudang && validRacks && _itemDrafts.where((d) => d.jumlahDiterima > 0).every(
+    final canSave = _itemDrafts.any((d) => d.jumlahDiterima > 0) && validGudang && validRacks && _itemDrafts.where((d) => d.jumlahDiterima > 0).every(
       (d) => rakListAsync.requireValue.any((r) =>
           r.id == d.lokasiGudangId && r.gudangId == gudangId && r.status == 'AKTIF'),
     );
@@ -432,7 +457,7 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Pemeriksaan Fisik Barang (${_itemDrafts.length} Item)',
+                              'Barang Sisa (${_itemDrafts.length} Item)',
                               style: Theme.of(context).textTheme.titleSmall!.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -467,6 +492,7 @@ class _FormPenerimaanPoScreenState extends ConsumerState<FormPenerimaanPoScreen>
                           onRusakChanged: (val) => setState(() => draft.jumlahRusak = val),
                         );
                       }),
+                      if (completedItems.isNotEmpty) completedSection,
                       const SizedBox(height: 20),
                     ],
                   ),

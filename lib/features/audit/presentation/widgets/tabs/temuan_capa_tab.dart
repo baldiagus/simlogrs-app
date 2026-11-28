@@ -1,3 +1,4 @@
+import 'audit_filter_toolbar.dart';
 import '../../../../../core/network/user_error_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,14 @@ class _TemuanCapaTabState extends ConsumerState<TemuanCapaTab> {
     super.dispose();
   }
 
+  void _applyFilter() {
+    final search = _capaSearchCtrl.text.trim();
+    ref.read(temuanFilterProvider.notifier).state = TemuanFilter(
+      status: _capaStatus, risiko: _capaRisiko,
+      search: search.isEmpty ? null : search,
+    );
+  }
+
   /// Membangun tab register temuan & CAPA: filter status/risiko, pencarian, dan daftar dari [registerTemuanProvider].
   @override
   Widget build(BuildContext context) {
@@ -45,89 +54,23 @@ class _TemuanCapaTabState extends ConsumerState<TemuanCapaTab> {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          color: AppColors.surface,
-          child: Column(
-            children: [
-              TextField(
-                controller: _capaSearchCtrl,
-                decoration: InputDecoration(
-                  hintText: 'Cari objek audit, kode AUD...',
-                  prefixIcon: const Icon(LucideIcons.search, size: 16),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.canvas,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onSubmitted: (val) {
-                  ref.read(temuanFilterProvider.notifier).state = TemuanFilter(
-                    status: _capaStatus,
-                    risiko: _capaRisiko,
-                    search: val.trim().isEmpty ? null : val.trim(),
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                    DropdownButton<String?>(
-                      isExpanded: true,
-                      itemHeight: null,
-                      value: _capaStatus,
-                      hint: Text('Semua Status', style: Theme.of(context).textTheme.bodySmall),
-                      underline: const SizedBox.shrink(),
-                      style: Theme.of(context).textTheme.bodySmall,
-                      items: const [
-                        DropdownMenuItem(value: null, child: Text('Semua Status')),
-                        DropdownMenuItem(value: 'In Progress', child: Text('In Progress')),
-                        DropdownMenuItem(value: 'In Review', child: Text('In Review')),
-                        DropdownMenuItem(value: 'Closed', child: Text('Closed')),
-                      ],
-                      onChanged: (val) {
-                        setState(() => _capaStatus = val);
-                        ref.read(temuanFilterProvider.notifier).state = TemuanFilter(
-                          status: val,
-                          risiko: _capaRisiko,
-                          search: _capaSearchCtrl.text.trim().isEmpty
-                              ? null
-                              : _capaSearchCtrl.text.trim(),
-                        );
-                      },
-                    ),
-                    DropdownButton<String?>(
-                      isExpanded: true,
-                      itemHeight: null,
-                      value: _capaRisiko,
-                      hint: Text('Semua Risiko', style: Theme.of(context).textTheme.bodySmall),
-                      underline: const SizedBox.shrink(),
-                      style: Theme.of(context).textTheme.bodySmall,
-                      items: const [
-                        DropdownMenuItem(value: null, child: Text('Semua Risiko')),
-                        DropdownMenuItem(value: 'Mayor', child: Text('Mayor')),
-                        DropdownMenuItem(value: 'Moderat', child: Text('Moderat')),
-                        DropdownMenuItem(value: 'Minor', child: Text('Minor')),
-                      ],
-                      onChanged: (val) {
-                        setState(() => _capaRisiko = val);
-                        ref.read(temuanFilterProvider.notifier).state = TemuanFilter(
-                          status: _capaStatus,
-                          risiko: val,
-                          search: _capaSearchCtrl.text.trim().isEmpty
-                              ? null
-                              : _capaSearchCtrl.text.trim(),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
+        AuditFilterToolbar(
+          controller: _capaSearchCtrl,
+          hint: 'Cari temuan / kode AUD…',
+          groups: const {
+            'Status': {'': 'Semua Status', 'In Progress': 'In Progress', 'In Review': 'In Review', 'Closed': 'Closed'},
+            'Risiko': {'': 'Semua Risiko', 'Mayor': 'Mayor', 'Moderat': 'Moderat', 'Minor': 'Minor'},
+          },
+          values: [_capaStatus ?? '', _capaRisiko ?? ''],
+          defaults: const ['', ''],
+          onSearch: _applyFilter,
+          onApply: (values) {
+            setState(() {
+              _capaStatus = values[0].isEmpty ? null : values[0];
+              _capaRisiko = values[1].isEmpty ? null : values[1];
+            });
+            _applyFilter();
+          },
         ),
         Expanded(
           child: temuanAsync.when(

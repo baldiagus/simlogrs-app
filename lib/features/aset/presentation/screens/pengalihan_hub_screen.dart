@@ -157,7 +157,7 @@ class _PengalihanHubScreenState extends ConsumerState<PengalihanHubScreen>
               icon: const Icon(LucideIcons.plus, size: 18),
               label: Text(
                 isAset ? 'Ajukan Pengalihan Aset' : 'Ajukan Pengalihan Barang',
-                style: Theme.of(context).textTheme.labelLarge,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white),
               ),
             ),
       body: Column(

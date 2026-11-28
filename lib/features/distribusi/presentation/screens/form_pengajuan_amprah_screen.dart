@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import '../../../../core/network/user_error_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,7 +128,7 @@ class _FormPengajuanAmprahScreenState extends ConsumerState<FormPengajuanAmprahS
       return;
     }
     if (_cartItems.isEmpty) {
-      AppToast.error(context, 'Pilih minimal 1 komoditas barang dari katalog amprah.');
+      AppToast.error(context, 'Pilih minimal 1 komoditas dari katalog amprah.');
       return;
     }
     // Tidak memblokir stok kosong atau melebihi stok: selisih otomatis menjadi backorder
@@ -402,12 +403,12 @@ class _FormPengajuanAmprahScreenState extends ConsumerState<FormPengajuanAmprahS
                               const Icon(LucideIcons.packagePlus, size: 36, color: AppColors.textMuted),
                               const SizedBox(height: 12),
                               Text(
-                                'Belum Ada Barang Dipilih',
+                                'Belum Ada Komoditas Dipilih',
                                 style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Pilih komoditas barang habis pakai atau suku cadang dari katalog.',
+                                'Pilih barang habis pakai, aset, atau suku cadang dari katalog.',
                                 style: Theme.of(context).textTheme.bodySmall!.copyWith(color: AppColors.textSecondary),
                                 textAlign: TextAlign.center,
                               ),
@@ -445,6 +446,10 @@ class _FormPengajuanAmprahScreenState extends ConsumerState<FormPengajuanAmprahS
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
+                                            cartItem.barang.tipeLabel,
+                                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.primaryPurple, fontWeight: FontWeight.w600),
+                                          ),
+                                          Text(
                                             '${cartItem.barang.kode} • Stok Gudang: ${cartItem.barang.stokTersedia} ${cartItem.barang.satuan}',
                                             style: Theme.of(context).textTheme.labelSmall!.copyWith(color: cartItem.barang.stokTersedia > 0 ? AppColors.textSecondary : AppColors.danger, fontFamily: 'JetBrains Mono'),
                                           ),
@@ -462,10 +467,8 @@ class _FormPengajuanAmprahScreenState extends ConsumerState<FormPengajuanAmprahS
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Column(
+                                AppQuantityRow(
+                                  information: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
@@ -483,8 +486,7 @@ class _FormPengajuanAmprahScreenState extends ConsumerState<FormPengajuanAmprahS
                                           ),
                                         ],
                                       ),
-                                    const SizedBox(height: 8),
-                                    AppQuantityStepper(
+                                  control: AppQuantityStepper(
                                       key: const Key('stepper_amprah_item'),
                                       value: cartItem.jumlah,
                                       min: 1,
@@ -497,7 +499,6 @@ class _FormPengajuanAmprahScreenState extends ConsumerState<FormPengajuanAmprahS
                                         }
                                       },
                                     ),
-                                  ],
                                 ),
                                 if (cartItem.barang.stokTersedia <= 0) ...[
                                   Container(

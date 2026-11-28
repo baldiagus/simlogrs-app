@@ -7,6 +7,7 @@ import '../../../../core/utils/app_formatters.dart';
 import '../../../../shared/widgets/app_bottom_sheet_wrapper.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/custom_button.dart';
+import '../../../../shared/widgets/app_search_bar.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../data/repositories/ipsrs_repository.dart';
 import '../providers/ipsrs_providers.dart';
@@ -147,26 +148,84 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
               const SizedBox(height: 6),
               katalogAsetAsync.when(
                 data: (items) {
-                  return DropdownButtonFormField<int>(
+                  final selected = items.where((a) => a.id == _selectedAsetId).firstOrNull;
+                  return FormField<int>(
                     initialValue: _selectedAsetId,
-                    isExpanded: true,
-                    itemHeight: null,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      hintText: 'Pilih aset rumah sakit...',
+                    validator: (_) => _selectedAsetId == null ? 'Sarana / aset wajib dipilih' : null,
+                    builder: (field) => InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () async {
+                        var query = '';
+                        final id = await showModalBottomSheet<int>(
+                          context: context,
+                          isScrollControlled: true,
+                          useSafeArea: true,
+                          builder: (sheetContext) => StatefulBuilder(
+                            builder: (context, update) {
+                              final filtered = items.where((a) =>
+                                '${a.kodeAset} ${a.namaSarana} ${a.lokasi}'.toLowerCase().contains(query)).toList();
+                              return Padding(
+                                padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+                                child: SizedBox(
+                                  height: MediaQuery.sizeOf(context).height * 0.72,
+                                  child: Column(children: [
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
+                                      child: Row(children: [
+                                        Expanded(child: Text('Pilih Sarana / Aset Fisik', style: Theme.of(context).textTheme.titleMedium)),
+                                        IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+                                      ]),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                                      child: AppSearchBar(
+                                        hint: 'Cari kode, nama, atau lokasi aset...',
+                                        onChanged: (value) => update(() => query = value.trim().toLowerCase()),
+                                        onClear: () => update(() => query = ''),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Expanded(child: filtered.isEmpty
+                                      ? const Center(child: Text('Tidak ada aset yang sesuai.'))
+                                      : ListView.separated(
+                                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                                          itemCount: filtered.length,
+                                          separatorBuilder: (_, __) => const Divider(height: 1),
+                                          itemBuilder: (context, index) {
+                                            final aset = filtered[index];
+                                            return ListTile(
+                                              title: Text(aset.namaSarana, style: Theme.of(context).textTheme.titleSmall),
+                                              subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                Text(aset.kodeAset, style: Theme.of(context).textTheme.labelSmall),
+                                                Text(aset.lokasi),
+                                              ]),
+                                              selected: aset.id == _selectedAsetId,
+                                              trailing: aset.id == _selectedAsetId ? const Icon(Icons.check_circle, color: AppColors.primaryPurple) : null,
+                                              onTap: () => Navigator.pop(sheetContext, aset.id),
+                                            );
+                                          },
+                                        )),
+                                  ]),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                        if (!mounted || id == null) return;
+                        setState(() => _selectedAsetId = id);
+                        field.didChange(id);
+                      },
+                      child: InputDecorator(
+                        decoration: InputDecoration(errorText: field.errorText, suffixIcon: const Icon(Icons.expand_more)),
+                        child: selected == null
+                          ? const Text('Pilih aset rumah sakit...')
+                          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(selected.namaSarana, style: Theme.of(context).textTheme.titleSmall),
+                              Text(selected.kodeAset, style: Theme.of(context).textTheme.labelSmall),
+                              Text(selected.lokasi, style: Theme.of(context).textTheme.bodySmall),
+                            ]),
+                      ),
                     ),
-                    items: items.map((a) {
-                      return DropdownMenuItem<int>(
-                        value: a.id,
-                        child: Text(
-                          '${a.kodeAset} • ${a.namaSarana} (${a.lokasi})',
-                          style: Theme.of(context).textTheme.labelSmall!.copyWith(fontFamily: 'JetBrains Mono', color: AppColors.textPrimary),
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (val) => setState(() => _selectedAsetId = val),
-                    validator: (val) => val == null ? 'Sarana / aset wajib dipilih' : null,
                   );
                 },
                 loading: () => const LinearProgressIndicator(),
@@ -201,7 +260,7 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
               ),
               const SizedBox(height: 6),
               LayoutBuilder(builder: (context, constraints) {
-                final width = constraints.maxWidth < 400 * MediaQuery.textScalerOf(context).scale(1)
+                final width = constraints.maxWidth < 260 * MediaQuery.textScalerOf(context).scale(1)
                     ? constraints.maxWidth : (constraints.maxWidth - 8) / 2;
                 return Wrap(
                 spacing: 8,
@@ -260,33 +319,22 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Row(
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(LucideIcons.calendar, size: 16, color: AppColors.primaryPurple),
-                          const SizedBox(width: 8),
-                          Flexible(child: Text(
-                            AppFormatters.tanggal(_tanggalBerikutnya),
-                            style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                          )),
-                        ],
-                      ),
-                      Text(
-                        'Pilih Tanggal',
-                        style: Theme.of(context).textTheme.labelSmall!.copyWith(color: AppColors.primaryPurple, fontWeight: FontWeight.w700),
-                      ),
+                      const Icon(LucideIcons.calendar, size: 18, color: AppColors.primaryPurple),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(
+                        AppFormatters.tanggal(_tanggalBerikutnya),
+                        style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      )),
+                      const Icon(Icons.expand_more, color: AppColors.textSecondary),
                     ],
                   ),
                 ),

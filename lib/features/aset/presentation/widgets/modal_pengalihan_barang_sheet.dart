@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -409,11 +410,8 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.border),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
+                        child: AppQuantityRow(
+                          information: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
@@ -431,9 +429,7 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            AppQuantityStepper(
+                          control: AppQuantityStepper(
                               key: const Key('stepper_jumlah_barang'),
                               value: _quantity,
                               min: 1,
@@ -449,7 +445,6 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                                 }
                               },
                             ),
-                          ],
                         ),
                       ),
                       const SizedBox(height: 12),

@@ -67,13 +67,17 @@ class _ModalTolakPenerimaanSheetState extends ConsumerState<ModalTolakPenerimaan
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final notifier = ref.read(inboundActionProvider.notifier);
-    final itemsPayload = widget.po.items.map((i) {
+    final itemsPayload = widget.po.items.where((i) => i.sisaKebutuhan > 0).map((i) {
       return {
         'barang_id': i.barangId,
         'jumlah_rusak': i.sisaKebutuhan,
         'harga_satuan': i.hargaSatuan,
       };
     }).toList();
+    if (itemsPayload.isEmpty) {
+      AppToast.info(context, 'Seluruh barang pada PO ini sudah diterima lengkap.');
+      return;
+    }
 
     final ok = await notifier.tolakPenerimaan(
       poId: widget.po.id,
@@ -177,7 +181,7 @@ class _ModalTolakPenerimaanSheetState extends ConsumerState<ModalTolakPenerimaan
               backgroundColor: AppColors.danger,
               textColor: Colors.white,
               isLoading: actionState.isLoading,
-              onPressed: _submit,
+              onPressed: widget.po.items.any((i) => i.sisaKebutuhan > 0) ? _submit : null,
             ),
           ],
         ),
