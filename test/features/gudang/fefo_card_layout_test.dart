@@ -38,6 +38,11 @@ void main() {
         expect(find.text('Stok tersedia'), findsOneWidget);
         expect(find.text('Nilai persediaan'), findsOneWidget);
         expect(find.text('Rak B2 - Sabun Antiseptik dan Hand Sanitizer'), findsOneWidget);
+        // Label dan nilai sejajar secara horizontal pada baris yang sama
+        final labelRect = tester.getRect(find.text('Kode barang'));
+        final valueRect = tester.getRect(find.text('BRG-001'));
+        expect(labelRect.top, closeTo(valueRect.top, 2.0));
+        expect(valueRect.left, greaterThan(labelRect.left));
         expect(tester.takeException(), isNull);
         await tester.tap(find.byTooltip('Tutup detail FEFO'));
         await tester.pumpAndSettle();

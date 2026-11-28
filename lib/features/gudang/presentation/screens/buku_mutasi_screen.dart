@@ -43,7 +43,8 @@ class _BukuMutasiScreenState extends ConsumerState<BukuMutasiScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(item.namaBarang, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: AppColors.border),
             ...<String, String>{
               'Kode barang': item.kodeBarang,
               'Jenis transaksi': item.jenis,
@@ -58,14 +59,41 @@ class _BukuMutasiScreenState extends ConsumerState<BukuMutasiScreen> {
               'ID referensi': item.referensiId?.toString() ?? 'Tidak tersedia',
               'Keterangan': item.keterangan,
               'Dicatat oleh': item.petugas,
-            }.entries.map((entry) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(entry.key, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 4),
-                Text(entry.value.trim().isEmpty || entry.value == '-' ? 'Tidak tersedia' : entry.value,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-              ]),
+            }.entries.map((entry) => Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 4,
+                        child: Text(
+                          entry.key,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 6,
+                        child: Text(
+                          entry.value.trim().isEmpty || entry.value == '-'
+                              ? 'Tidak tersedia'
+                              : entry.value,
+                          textAlign: TextAlign.right,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: AppColors.border),
+              ],
             )),
           ],
         ),

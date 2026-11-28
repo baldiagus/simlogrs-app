@@ -115,8 +115,8 @@ class _HitungFisikOpnameScreenState extends State<HitungFisikOpnameScreen> {
               color: AppColors.surface,
               child: Row(
                 children: [
-                  Icon(LucideIcons.info, size: 16, color: AppColors.tintBlue),
-                  SizedBox(width: 8),
+                  const Icon(LucideIcons.info, size: 16, color: AppColors.tintBlue),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Masukkan jumlah fisik riil di rak untuk setiap batch komoditas.',
@@ -135,6 +135,11 @@ class _HitungFisikOpnameScreenState extends State<HitungFisikOpnameScreen> {
                 itemBuilder: (ctx, idx) {
                   final d = widget.opname.details[idx];
                   final controller = _controllers[d.id]!;
+                  final rakLabel = d.lokasiRak.trim().isEmpty || d.lokasiRak.trim() == '-'
+                      ? 'Tanpa Rak'
+                      : (d.lokasiRak.trim().toLowerCase().startsWith('rak')
+                          ? d.lokasiRak.trim()
+                          : 'Rak: ${d.lokasiRak.trim()}');
 
                   return Container(
                     padding: const EdgeInsets.all(14),
@@ -146,61 +151,149 @@ class _HitungFisikOpnameScreenState extends State<HitungFisikOpnameScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Batch: ${d.nomorBatch}',
-                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  fontFamily: 'JetBrains Mono',
-                                  color: AppColors.primaryPurple,
-                                ),
-                              ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.tintVioletBg,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            d.nomorBatch,
+                            style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'JetBrains Mono',
+                              color: AppColors.primaryPurple,
                             ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                'Rak: ${d.lokasiRak}',
-                                style: Theme.of(context).textTheme.bodySmall!.copyWith(color: AppColors.textSecondary),
-                                textAlign: TextAlign.end,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         Text(
                           d.namaBarang,
-                          style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                        const SizedBox(height: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                        const SizedBox(height: 6),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceSecondary,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                'Buku: ${d.jumlahSistem} ${d.satuan}',
-                                style: Theme.of(context).textTheme.labelSmall!.copyWith(fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+                            const Padding(
+                              padding: EdgeInsets.only(top: 2),
+                              child: Icon(
+                                LucideIcons.mapPin,
+                                size: 13,
+                                color: AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            TextField(
-                                controller: controller,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                decoration: InputDecoration(
-                                  labelText: 'Fisik Riil (${d.satuan})',
-                                  hintText: '0',
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                rakLabel,
+                                style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
+                            ),
                           ],
+                        ),
+                        const Divider(color: AppColors.border, height: 22),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                            final sideBySide = constraints.maxWidth >= 240 * textScale;
+
+                            final bukuColumn = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Stok Buku',
+                                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Container(
+                                  width: double.infinity,
+                                  constraints: const BoxConstraints(minHeight: 46),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceSecondary,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    '${d.jumlahSistem} ${d.satuan}',
+                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: 'JetBrains Mono',
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+
+                            final fisikColumn = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Fisik Riil (${d.satuan})',
+                                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                TextField(
+                                  controller: controller,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily: 'JetBrains Mono',
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: '0',
+                                    filled: true,
+                                    fillColor: AppColors.surface,
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.border),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.primaryPurple, width: 1.5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+
+                            if (!sideBySide) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  bukuColumn,
+                                  const SizedBox(height: 10),
+                                  fisikColumn,
+                                ],
+                              );
+                            }
+
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 4, child: bukuColumn),
+                                const SizedBox(width: 10),
+                                Expanded(flex: 5, child: fisikColumn),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

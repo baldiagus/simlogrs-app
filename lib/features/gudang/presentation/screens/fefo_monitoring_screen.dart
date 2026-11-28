@@ -40,8 +40,13 @@ class _FefoMonitoringScreenState extends ConsumerState<FefoMonitoringScreen> {
           onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(batch.namaBarang, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+          ),
           const SizedBox(height: 8),
-          Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+          const Divider(height: 1, color: AppColors.border),
           ...<String, String>{
             'Kode batch': batch.nomorBatch,
             'Kode barang': batch.kodeBarang,
@@ -53,9 +58,20 @@ class _FefoMonitoringScreenState extends ConsumerState<FefoMonitoringScreen> {
             'Stok tersedia': '${batch.jumlah} ${batch.satuan}',
             'Harga satuan': AppFormatters.rupiah(batch.hargaSatuan),
             'Nilai persediaan': AppFormatters.rupiah(batch.nilaiTotal),
-          }.entries.map((entry) => Padding(padding: const EdgeInsets.symmetric(vertical: 8),
-            child: _buildDetail(entry.key, entry.value.trim().isEmpty || entry.value == '-'
-              ? 'Tidak tersedia' : entry.value))),
+          }.entries.map((entry) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: _buildDetail(
+                  entry.key,
+                  entry.value.trim().isEmpty || entry.value == '-'
+                      ? 'Tidak tersedia'
+                      : entry.value,
+                ),
+              ),
+              const Divider(height: 1, color: AppColors.border),
+            ],
+          )),
         ]),
       ),
     );
@@ -248,19 +264,28 @@ class _FefoMonitoringScreenState extends ConsumerState<FefoMonitoringScreen> {
   }
 
   Widget _buildDetail(String label, String value, {bool emphasize = false}) {
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall!.copyWith(color: AppColors.textSecondary),
+        Expanded(
+          flex: 4,
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
         ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-            color: emphasize ? AppColors.primaryPurple : AppColors.textPrimary,
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 6,
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(
+              fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
+              color: emphasize ? AppColors.primaryPurple : AppColors.textPrimary,
+            ),
           ),
         ),
       ],

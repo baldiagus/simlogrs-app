@@ -33,6 +33,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Detail Mutasi Stok'), findsOneWidget);
       expect(find.text(item.lokasiRak), findsOneWidget);
+      // Label dan nilai sejajar secara horizontal pada baris yang sama
+      final labelRect = tester.getRect(find.text('Kode barang'));
+      final valueRect = tester.getRect(find.text(item.kodeBarang));
+      expect(labelRect.top, closeTo(valueRect.top, 2.0));
+      expect(valueRect.left, greaterThan(labelRect.left));
       await tester.scrollUntilVisible(find.text(item.petugas), 250,
           scrollable: find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).last);
       expect(find.text(item.petugas), findsOneWidget);
