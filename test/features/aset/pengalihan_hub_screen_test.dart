@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:simlog_mobile/features/aset/data/models/pengalihan_model.dart';
 import 'package:simlog_mobile/features/aset/presentation/providers/pengalihan_provider.dart';
 import 'package:simlog_mobile/features/aset/presentation/screens/pengalihan_hub_screen.dart';
+import 'package:simlog_mobile/features/aset/presentation/widgets/pengalihan_card_item.dart';
 import 'package:simlog_mobile/features/auth/data/models/user_model.dart';
 import 'package:simlog_mobile/features/aset/presentation/utils/pengalihan_access.dart';
 import 'package:simlog_mobile/features/auth/presentation/providers/auth_provider.dart';
@@ -228,5 +229,70 @@ void main() {
       expect(canAccessPengalihanBarang(adminLogistik), isTrue);
       expect(canAccessPengalihanBarang(superAdmin), isTrue);
     });
+  });
+
+  testWidgets('PengalihanCardItem renders white text on Setujui and Konfirmasi BAST buttons', (tester) async {
+    const approveItem = PengalihanItemModel(
+      id: 51,
+      kode: 'TRF-202611-004',
+      tipe: 'ASET',
+      tipeAsal: 'GUDANG',
+      asalNama: 'Gudang Sentral',
+      tipeTujuan: 'RUANGAN',
+      tujuanNama: 'IPSRS',
+      status: 'DIAJUKAN',
+      tanggalPengalihan: '2026-11-28',
+      namaItem: 'Lampu Tindakan Operasi',
+      jumlah: 1,
+      canApprove: true,
+    );
+
+    const receiveItem = PengalihanItemModel(
+      id: 52,
+      kode: 'TRF-202611-005',
+      tipe: 'ASET',
+      tipeAsal: 'GUDANG',
+      asalNama: 'Gudang Sentral',
+      tipeTujuan: 'RUANGAN',
+      tujuanNama: 'IPSRS',
+      status: 'DISETUJUI',
+      tanggalPengalihan: '2026-11-28',
+      namaItem: 'Lampu Tindakan Operasi',
+      jumlah: 1,
+      canReceive: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              PengalihanCardItem(
+                item: approveItem,
+                tab: 'otorisasi',
+                onCancelTap: () {},
+                onRejectTap: () {},
+                onApproveTap: () {},
+                onReceiveTap: () {},
+              ),
+              PengalihanCardItem(
+                item: receiveItem,
+                tab: 'aktif',
+                onCancelTap: () {},
+                onRejectTap: () {},
+                onApproveTap: () {},
+                onReceiveTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final setujuiText = tester.widget<Text>(find.text('Setujui'));
+    expect(setujuiText.style?.color, Colors.white);
+
+    final bastText = tester.widget<Text>(find.text('Konfirmasi BAST'));
+    expect(bastText.style?.color, Colors.white);
   });
 }

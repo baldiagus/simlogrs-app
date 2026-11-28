@@ -10,6 +10,7 @@ import '../../../../shared/widgets/app_quantity_stepper.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../master/presentation/providers/master_barang_provider.dart';
 import '../providers/pengalihan_provider.dart';
+import 'pengalihan_picker_field.dart';
 
 /// Bottom sheet form pengajuan pengalihan barang antar gudang.
 class ModalPengalihanBarangSheet extends ConsumerStatefulWidget {
@@ -144,7 +145,7 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                             'Pengalihan Barang Gudang',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'Transfer persediaan logistik & BHP antar fasilitas gudang',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
@@ -174,52 +175,62 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                       const SizedBox(height: 10),
 
                       // Locked Gudang Tujuan
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(LucideIcons.lock, size: 14, color: AppColors.textSecondary),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Gudang Tujuan (Terkunci): ',
-                            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textSecondary),
+                          Row(
+                            children: [
+                              const Icon(LucideIcons.lock, size: 13, color: AppColors.textSecondary),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  'Gudang Tujuan (Terkunci):',
+                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textSecondary),
+                                ),
+                              ),
+                            ],
                           ),
-                          Expanded(
-                            child: Text(
-                              gudangTujuanNama,
-                              style: Theme.of(context).textTheme.labelMedium,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            gudangTujuanNama,
+                            style: Theme.of(context).textTheme.titleSmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
 
-                      // Dropdown Komoditas Barang
+                      // Pemilih Komoditas Barang (dengan pencarian)
                       barangAsync.when(
                         data: (items) {
                           final consumableItems = items.where((b) => b.tipe != 'ASET').toList();
-                          return DropdownButtonFormField<int>(
-                            key: const Key('dropdown_barang_logistik'),
-                            isExpanded: true,
-                            itemHeight: null,
-                            decoration: const InputDecoration(
-                              labelText: 'Pilih Komoditas Barang (BHP/Logistik) *',
-                              prefixIcon: Icon(LucideIcons.package, size: 18),
-                            ),
-                            items: consumableItems.map((b) {
-                              return DropdownMenuItem<int>(
-                                value: b.id,
-                                child: Text(
-                                  '${b.nama} (${b.kode})',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontFamily: 'JetBrains Mono'),
-                                ),
-                              );
-                            }).toList(),
+                          final barangOptions = consumableItems.map((b) {
+                            return PengalihanPickerOption<int>(
+                              value: b.id,
+                              title: b.nama,
+                              subtitle: '${b.kode} • ${b.kategori} (${b.satuan})',
+                              searchText: '${b.nama} ${b.kode} ${b.kategori} ${b.merek} ${b.satuan}',
+                            );
+                          }).toList();
+
+                          return PengalihanPickerField<int>(
+                            fieldKey: const Key('dropdown_barang_logistik'),
+                            label: 'Pilih Komoditas Barang (BHP/Logistik) *',
+                            sheetTitle: 'Pilih Komoditas Barang',
+                            placeholder: 'Pilih komoditas barang logistik...',
+                            icon: LucideIcons.package,
+                            accentColor: AppColors.tintBlue,
+                            value: _selectedBarangId,
+                            options: barangOptions,
+                            searchable: true,
+                            searchHint: 'Cari nama, kode, atau kategori barang...',
+                            emptySearchText: 'Tidak ada komoditas barang yang sesuai.',
+                            requiredMessage: 'Pilih komoditas barang',
                             onChanged: (val) {
                               setState(() {
                                 _selectedBarangId = val;
-                                if (_selectedBarangId == null) {
-                                  _selectedGudangAsalId = null;
-                                } else if (_selectedGudangAsalId != null) {
+                                if (_selectedGudangAsalId != null) {
                                   final stock = ref.read(stokTersediaGudangProvider(
                                     (barangId: _selectedBarangId!, gudangId: _selectedGudangAsalId!),
                                   )).valueOrNull ?? 0;
@@ -229,7 +240,6 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                                 }
                               });
                             },
-                            validator: (v) => v == null ? 'Pilih komoditas barang' : null,
                           );
                         },
                         loading: () => const LinearProgressIndicator(),
@@ -237,21 +247,19 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                       ),
                       const SizedBox(height: 12),
 
-                      // Dropdown Gudang Asal Penyedia (Eksklusi Gudang Sendiri & Hanya Gudang Berstok)
+                      // Pemilih Gudang Asal Penyedia (Eksklusi Gudang Sendiri & Hanya Gudang Berstok)
                       if (_selectedBarangId == null)
-                        DropdownButtonFormField<int>(
-                          key: const Key('dropdown_gudang_asal_barang'),
-                          isExpanded: true,
-                          itemHeight: null,
-                          initialValue: null,
-                          decoration: const InputDecoration(
-                            labelText: 'Gudang Asal Penyedia (Sumber) *',
-                            prefixIcon: Icon(LucideIcons.warehouse, size: 18),
-                          ),
-                          hint: const Text('Pilih komoditas barang terlebih dahulu'),
-                          items: const [],
-                          onChanged: null,
-                          validator: (v) => v == null ? 'Pilih gudang asal penyedia' : null,
+                        const PengalihanPickerField<int>(
+                          fieldKey: Key('dropdown_gudang_asal_barang'),
+                          label: 'Gudang Asal Penyedia (Sumber) *',
+                          sheetTitle: 'Pilih Gudang Asal Penyedia',
+                          placeholder: 'Pilih komoditas barang terlebih dahulu',
+                          icon: LucideIcons.warehouse,
+                          accentColor: AppColors.tintBlue,
+                          value: null,
+                          options: [],
+                          enabled: false,
+                          requiredMessage: 'Pilih gudang asal penyedia',
                         )
                       else
                         gudangsAsync.when(
@@ -277,64 +285,118 @@ class _ModalPengalihanBarangSheetState extends ConsumerState<ModalPengalihanBara
                             }
 
                             if (eligibleGudangs.isEmpty) {
-                              return DropdownButtonFormField<int>(
-                                key: const Key('dropdown_gudang_asal_barang'),
-                                isExpanded: true,
-                                itemHeight: null,
-                                initialValue: null,
-                                decoration: const InputDecoration(
-                                  labelText: 'Gudang Asal Penyedia (Sumber) *',
-                                  prefixIcon: Icon(LucideIcons.warehouse, size: 18),
-                                ),
-                                hint: const Text('Tidak ada gudang dengan stok tersedia'),
-                                items: const [],
-                                onChanged: null,
-                                validator: (v) => v == null ? 'Pilih gudang asal penyedia' : null,
+                              return const PengalihanPickerField<int>(
+                                fieldKey: Key('dropdown_gudang_asal_barang'),
+                                label: 'Gudang Asal Penyedia (Sumber) *',
+                                sheetTitle: 'Pilih Gudang Asal Penyedia',
+                                placeholder: 'Tidak ada gudang dengan stok tersedia',
+                                icon: LucideIcons.warehouse,
+                                accentColor: AppColors.tintBlue,
+                                value: null,
+                                options: [],
+                                enabled: false,
+                                requiredMessage: 'Pilih gudang asal penyedia',
                               );
                             }
 
-                            return DropdownButtonFormField<int>(
-                              key: const Key('dropdown_gudang_asal_barang'),
-                              isExpanded: true,
-                              itemHeight: null,
-                              initialValue: _selectedGudangAsalId,
-                              decoration: const InputDecoration(
-                                labelText: 'Gudang Asal Penyedia (Sumber) *',
-                                prefixIcon: Icon(LucideIcons.warehouse, size: 18),
-                              ),
-                              selectedItemBuilder: (context) {
-                                return eligibleGudangs.map((g) {
-                                  final stock = stockMap[g.id] ?? 0;
-                                  return Text(
-                                    '${g.nama} ($stock unit)',
-                                    style: Theme.of(context).textTheme.bodySmall,
-                                  );
-                                }).toList();
-                              },
-                              items: eligibleGudangs.map((g) {
-                                final stock = stockMap[g.id] ?? 0;
-                                return DropdownMenuItem<int>(
-                                  value: g.id,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                          g.nama,
-                                          style: Theme.of(context).textTheme.bodySmall,
+                            final gudangOptions = eligibleGudangs.map((g) {
+                              final stock = stockMap[g.id] ?? 0;
+                              return PengalihanPickerOption<int>(
+                                value: g.id,
+                                title: g.nama,
+                                subtitle: 'Kode: ${g.kode}',
+                                badge: '$stock unit',
+                                searchText: '${g.nama} ${g.kode}',
+                              );
+                            }).toList();
+
+                            final selectedBarang = barangAsync.valueOrNull
+                                ?.where((b) => b.id == _selectedBarangId)
+                                .firstOrNull;
+                            final selectedGudang = eligibleGudangs
+                                .where((g) => g.id == _selectedGudangAsalId)
+                                .firstOrNull;
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                PengalihanPickerField<int>(
+                                  fieldKey: const Key('dropdown_gudang_asal_barang'),
+                                  label: 'Gudang Asal Penyedia (Sumber) *',
+                                  sheetTitle: 'Pilih Gudang Asal Penyedia',
+                                  placeholder: 'Pilih gudang asal penyedia...',
+                                  icon: LucideIcons.warehouse,
+                                  accentColor: AppColors.tintBlue,
+                                  value: _selectedGudangAsalId,
+                                  options: gudangOptions,
+                                  searchHint: 'Cari nama atau kode gudang...',
+                                  emptySearchText: 'Tidak ada gudang yang sesuai.',
+                                  requiredMessage: 'Pilih gudang asal penyedia',
+                                  onChanged: (val) =>
+                                      setState(() => _selectedGudangAsalId = val),
+                                ),
+                                if (selectedBarang != null && selectedGudang != null) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: AppColors.border),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                selectedBarang.nama,
+                                                style: Theme.of(context).textTheme.titleSmall,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.tintBlueBg,
+                                                borderRadius: BorderRadius.circular(6),
+                                              ),
+                                              child: Text(
+                                                selectedBarang.tipeLabel,
+                                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                                      color: AppColors.tintBlue,
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '$stock unit',
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-                                      ),
-                                    ],
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Kode: ${selectedBarang.kode} • Satuan: ${selectedBarang.satuan}',
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                color: AppColors.textSecondary,
+                                                fontFamily: 'JetBrains Mono',
+                                              ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Gudang Asal (Sumber): ${selectedGudang.nama} • ${stockMap[selectedGudang.id] ?? 0} unit',
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                color: AppColors.textPrimary,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                );
-                              }).toList(),
-                              onChanged: (val) =>
-                                  setState(() => _selectedGudangAsalId = val),
-                              validator: (v) =>
-                                  v == null ? 'Pilih gudang asal penyedia' : null,
+                                ],
+                              ],
                             );
                           },
                           loading: () => const LinearProgressIndicator(),

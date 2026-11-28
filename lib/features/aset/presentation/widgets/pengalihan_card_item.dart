@@ -206,11 +206,16 @@ class PengalihanCardItem extends StatelessWidget {
             onPressed: onApproveTap,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.success,
-              foregroundColor: AppColors.surface,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             ),
-            child: Text('Setujui',
-                style: Theme.of(context).textTheme.labelMedium),
+            child: Text(
+              'Setujui',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: Colors.white),
+            ),
           ),
         ],
         if (showReceiveAction)
@@ -218,12 +223,17 @@ class PengalihanCardItem extends StatelessWidget {
             onPressed: onReceiveTap,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryPurple,
-              foregroundColor: AppColors.surface,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             ),
             icon: const Icon(LucideIcons.checkCheck, size: 14),
-            label: Text('Konfirmasi BAST',
-                style: Theme.of(context).textTheme.labelMedium),
+            label: Text(
+              'Konfirmasi BAST',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: Colors.white),
+            ),
           ),
       ],
     );

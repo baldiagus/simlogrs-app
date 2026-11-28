@@ -297,4 +297,74 @@ void main() {
     // Origin warehouse selection should have been reset (no longer showing stock for Gudang ATK)
     expect(find.textContaining('Stok tersedia di gudang asal: 15 unit'), findsNothing);
   });
+
+  testWidgets('ModalPengalihanBarangSheet supports searching komoditas barang inside picker sheet', (tester) async {
+    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    const secondBarang = MasterBarangItemModel(
+      id: 5,
+      kode: 'BRG-2026-005',
+      nama: 'Tinta Printer Epson EcoTank Hitam 003',
+      tipe: 'HABIS_PAKAI',
+      tipeLabel: 'Habis Pakai',
+      kategori: 'ATK',
+      satuan: 'Botol',
+      simbolSatuan: 'Btl',
+      merek: 'Epson',
+      pemasok: 'PT Supplier',
+      hargaBeliTerakhir: 75000,
+      hargaEstimasi: 75000,
+      stokMinimum: 2,
+      stokMaksimum: 20,
+      titikPesan: 5,
+      status: 'AKTIF',
+      stokGudang: 5,
+      stokRuangan: 0,
+      totalAset: 0,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authStateProvider.overrideWith((ref) => MockAuthNotifier(testGudangUser)),
+          masterBarangListProvider.overrideWith((ref) => Future.value([...dummyBarangs, secondBarang])),
+          masterGudangListProvider.overrideWith((ref) => Future.value(dummyGudangs)),
+          stokTersediaGudangProvider((barangId: 5, gudangId: 2)).overrideWith((ref) => Future.value(5)),
+          stokTersediaGudangProvider((barangId: 5, gudangId: 3)).overrideWith((ref) => Future.value(0)),
+          pengalihanActionProvider.overrideWith((ref) => FakePengalihanActionNotifier()),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: ModalPengalihanBarangSheet(),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('dropdown_barang_logistik')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kertas A4'), findsOneWidget);
+    expect(find.text('Tinta Printer Epson EcoTank Hitam 003'), findsOneWidget);
+
+    // Search by kode or name
+    final searchField = find.byType(TextField).last;
+    await tester.enterText(searchField, 'BRG-2026-005');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tinta Printer Epson EcoTank Hitam 003'), findsOneWidget);
+    expect(find.text('Kertas A4'), findsNothing);
+
+    await tester.tap(find.text('Tinta Printer Epson EcoTank Hitam 003'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tinta Printer Epson EcoTank Hitam 003'), findsOneWidget);
+  });
 }

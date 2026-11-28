@@ -155,11 +155,12 @@ void main() {
     await tester.tap(find.text('Bed Pasien Elektrik').last);
     await tester.pumpAndSettle();
 
-    // Step 2: Select origin provider facility (shows facility + item count)
+    // Step 2: Select origin provider facility (shows facility + item count badge)
     await tester.tap(facilityDropdown);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Instalasi Gawat Darurat (IGD) (RUANGAN) - 1 unit'), findsOneWidget);
-    await tester.tap(find.textContaining('Instalasi Gawat Darurat (IGD) (RUANGAN) - 1 unit').last);
+    expect(find.text('Instalasi Gawat Darurat (IGD)'), findsWidgets);
+    expect(find.text('1 unit'), findsWidgets);
+    await tester.tap(find.text('Instalasi Gawat Darurat (IGD)').last);
     await tester.pumpAndSettle();
 
     // Fill reason and submit
@@ -333,30 +334,32 @@ void main() {
     await tester.tap(find.text('Bed Pasien Elektrik').last);
     await tester.pumpAndSettle();
 
-    // Step 2: Open facility dropdown and verify item counts per facility
+    // Step 2: Open facility picker and verify item counts per facility
     final facilityDropdown = find.byKey(const Key('dropdown_penyedia_asal_aset'));
     await tester.tap(facilityDropdown);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Instalasi Gawat Darurat (IGD) (RUANGAN) - 2 unit'),
-        findsOneWidget);
-    expect(find.textContaining('Ruang Melati (RUANGAN) - 1 unit'), findsOneWidget);
+    expect(find.text('Instalasi Gawat Darurat (IGD)'), findsWidgets);
+    expect(find.text('2 unit'), findsOneWidget);
+    expect(find.text('Ruang Melati'), findsOneWidget);
+    expect(find.text('1 unit'), findsOneWidget);
 
     // Pick IGD (2 units)
-    await tester.tap(
-        find.textContaining('Instalasi Gawat Darurat (IGD) (RUANGAN) - 2 unit').last);
+    await tester.tap(find.text('Instalasi Gawat Darurat (IGD)').last);
     await tester.pumpAndSettle();
 
     // Increment quantity to 2
     final plusBtn = find.byIcon(LucideIcons.plus);
+    await tester.ensureVisible(plusBtn);
     await tester.tap(plusBtn);
     await tester.pumpAndSettle();
     expect(find.text('2'), findsOneWidget);
 
     // Switch facility to Ruang Melati (only 1 unit available)
+    await tester.ensureVisible(facilityDropdown);
     await tester.tap(facilityDropdown);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Ruang Melati (RUANGAN) - 1 unit').last);
+    await tester.tap(find.text('Ruang Melati').last);
     await tester.pumpAndSettle();
 
     // Quantity should be clamped to 1
@@ -378,5 +381,67 @@ void main() {
     expect(fakeNotifier.lastPayload?['jumlah'], 1);
     expect(fakeNotifier.lastPayload?['aset_ids'], [201]);
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('ModalPengalihanAsetSheet supports searching komoditas aset inside picker sheet', (tester) async {
+    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    const otherAset = AsetTersediaModel(
+      id: 301,
+      kodeAset: 'AST-LAB-009',
+      nomorSeri: 'SN-MIC-009',
+      namaKomoditas: 'Mikroskop Binokuler Biologi Laboratorium LED Olympus',
+      tipePenyedia: 'GUDANG',
+      penyediaId: 2,
+      namaPenyedia: 'Gudang Sentral Logistik Non-Medis',
+      kategori: 'Laboratorium',
+      satuan: 'Unit',
+      merek: 'Olympus',
+      kondisi: 'BAIK',
+      lokasiLengkap: 'Gudang Sentral Logistik Non-Medis',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authStateProvider.overrideWith((ref) => MockAuthNotifier(testUser)),
+          katalogAsetPengalihanProvider('').overrideWith((ref) => Future.value([testAset, otherAset])),
+          katalogAsetTersediaProvider('').overrideWith((ref) => Future.value([testAset, otherAset])),
+          pengalihanActionProvider.overrideWith((ref) => FakePengalihanActionNotifier()),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: ModalPengalihanAsetSheet(),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('dropdown_komoditas_aset')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bed Pasien Elektrik'), findsOneWidget);
+    expect(find.text('Mikroskop Binokuler Biologi Laboratorium LED Olympus'), findsOneWidget);
+
+    // Search for mikroskop
+    final searchField = find.byType(TextField).last;
+    await tester.enterText(searchField, 'Mikroskop');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mikroskop Binokuler Biologi Laboratorium LED Olympus'), findsOneWidget);
+    expect(find.text('Bed Pasien Elektrik'), findsNothing);
+
+    await tester.tap(find.text('Mikroskop Binokuler Biologi Laboratorium LED Olympus'));
+    await tester.pumpAndSettle();
+
+    // Selected long name is shown cleanly in the picker field
+    expect(find.text('Mikroskop Binokuler Biologi Laboratorium LED Olympus'), findsOneWidget);
   });
 }
