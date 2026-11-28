@@ -136,6 +136,16 @@ class _TemuanCapaTabState extends ConsumerState<TemuanCapaTab> {
         statusBg = temuan.isOverdue ? AppColors.danger.withValues(alpha: 0.08) : AppColors.warning.withValues(alpha: 0.08);
     }
 
+    final lokasiLabel = temuan.unit != '-'
+        ? (temuan.unit.trim().toLowerCase().startsWith('unit')
+            ? temuan.unit.trim()
+            : 'Unit: ${temuan.unit.trim()}')
+        : (temuan.gudang != null && temuan.gudang != '-'
+            ? (temuan.gudang!.trim().toLowerCase().startsWith('gudang')
+                ? temuan.gudang!.trim()
+                : 'Gudang: ${temuan.gudang!.trim()}')
+            : 'Sentral');
+
     return InkWell(
       onTap: () => widget.onOpenDetail(temuan),
       borderRadius: BorderRadius.circular(16),
@@ -153,72 +163,143 @@ class _TemuanCapaTabState extends ConsumerState<TemuanCapaTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                        Text(
-                          temuan.kode,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'JetBrains Mono'),
-                        ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: riskColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: riskColor.withValues(alpha: 0.3)),
-                        ),
-                        child: Text(
-                          temuan.tingkatRisiko,
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: riskColor),
+                Expanded(
+                  child: Text(
+                    temuan.kode,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontFamily: 'JetBrains Mono',
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryPurple,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: riskColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: riskColor.withValues(alpha: 0.3)),
+                      ),
+                      child: Text(
+                        temuan.tingkatRisiko,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: riskColor,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration:
-                      BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(6)),
-                  child: Text(
-                    temuan.statusCapa,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(color: statusColor),
-                  ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: statusBg,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        temuan.statusCapa,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               temuan.objekAudit,
-              style: Theme.of(context).textTheme.titleSmall,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               temuan.ringkasan,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.45,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            const Divider(color: AppColors.border, height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(LucideIcons.calendar, size: 12, color: AppColors.textSecondary),
-                const SizedBox(width: 4),
-                Text(
-                  'Due: ${temuan.dueDateCapa}',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: temuan.isOverdue ? AppColors.danger : AppColors.textMuted, fontWeight: temuan.isOverdue ? FontWeight.w700 : FontWeight.normal),
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Icon(LucideIcons.building2, size: 13, color: AppColors.textSecondary),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    lokasiLabel,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        LucideIcons.calendar,
+                        size: 13,
+                        color: temuan.isOverdue ? AppColors.danger : AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Due: ${temuan.dueDateCapa}',
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: temuan.isOverdue ? AppColors.danger : AppColors.textSecondary,
+                            fontWeight: temuan.isOverdue ? FontWeight.w700 : FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 8),
-                  Text(
-                    temuan.unit != '-'
-                        ? 'Unit: ${temuan.unit}'
-                        : (temuan.gudang != null && temuan.gudang != '-'
-                            ? 'Gudang: ${temuan.gudang}'
-                            : 'Sentral'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-                    textAlign: TextAlign.end,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Detail',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.primaryPurple,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(
+                      LucideIcons.chevronRight,
+                      size: 14,
+                      color: AppColors.primaryPurple,
+                    ),
+                  ],
+                ),
               ],
             ),
           ],

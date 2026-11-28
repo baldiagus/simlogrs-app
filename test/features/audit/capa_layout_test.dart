@@ -125,5 +125,42 @@ void main() {
       expect(find.text('Gudang Terperiksa (Opsional)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('Closed CAPA detail displays labeled high-contrast read-only sections at 343px / $scale',
+        (tester) async {
+      await _openSheet(
+        tester,
+        DetailTemuanSheet(
+          temuan: TemuanCapaModel.fromJson({
+            'id': 8,
+            'kode': 'AUD-202608-001',
+            'objek_audit': 'Penyimpanan FEFO Rak B2 - Gudang Sentral',
+            'ringkasan': 'Stiker penanda warna kode expired lepas akibat kelembaban.',
+            'tingkat_risiko': 'Minor',
+            'status_capa': 'Closed',
+            'due_date_capa': '2026-09-10',
+            'auditor': 'Rina Kartika, S.E., Ak., CA',
+            'unit': '-',
+            'gudang': 'Gudang Sentral Logistik Non-Medis',
+            'analisis_penyebab': 'Kualitas perekat stiker label kurang tahan suhu AC gudang.',
+            'tindakan_perbaikan': 'Penggantian stiker vinyl tahan air dan pengecekan termohigrometer.',
+          }),
+          canTindakLanjut: true,
+          canEvaluasi: false,
+        ),
+        scale,
+      );
+
+      expect(find.text('Risiko Minor'), findsOneWidget);
+      expect(find.text('Closed'), findsOneWidget);
+      expect(find.text('Deskripsi Temuan'), findsOneWidget);
+      expect(find.text('Analisis Akar Penyebab (Root Cause)'), findsOneWidget);
+      expect(find.text('Tindakan Perbaikan & Pencegahan (CAPA)'), findsOneWidget);
+      expect(find.text('Kualitas perekat stiker label kurang tahan suhu AC gudang.'), findsOneWidget);
+      expect(find.text('Penggantian stiker vinyl tahan air dan pengecekan termohigrometer.'), findsOneWidget);
+      // Tidak memakai TextField nonaktif yang pudar untuk status Closed
+      expect(find.byType(TextField), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   }
 }
