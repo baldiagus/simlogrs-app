@@ -128,6 +128,35 @@ void main() {
       });
     });
 
+    test('mengirim teknisi_id dan catatan saat keduanya diisi', () async {
+      final (repo, adapter) = _buat(200, {
+        'sukses': true,
+        'data': {'id': 31, 'kode': 'JPV-031'},
+      });
+
+      final hasil = await repo.simpanJadwalPreventif(
+        asetId: 8,
+        jenisMaintenance: 'Kalibrasi Sensor O2',
+        intervalNilai: 3,
+        intervalTipe: 'BULAN',
+        tanggalBerikutnya: '2026-12-15',
+        teknisiId: 12,
+        catatan: 'Bawa alat kalibrasi',
+      );
+
+      expect(hasil['kode'], 'JPV-031');
+      expect(adapter.last!.method, 'POST');
+      expect(adapter.last!.data, {
+        'aset_id': 8,
+        'jenis_maintenance': 'Kalibrasi Sensor O2',
+        'interval_nilai': 3,
+        'interval_tipe': 'BULAN',
+        'tanggal_berikutnya': '2026-12-15',
+        'teknisi_id': 12,
+        'catatan': 'Bawa alat kalibrasi',
+      });
+    });
+
     test('error 422 membawa pesan dan detail validasi', () async {
       final (repo, _) = _buat(422, {
         'sukses': false,

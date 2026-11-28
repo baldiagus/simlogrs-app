@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_search_bar.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../data/repositories/ipsrs_repository.dart';
 import '../providers/ipsrs_providers.dart';
+import '../providers/tiket_maintenance_provider.dart';
 
 class FormTambahJadwalSheet extends ConsumerStatefulWidget {
   /// Membuat FormTambahJadwalSheet.
@@ -38,6 +39,7 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
   final TextEditingController _catatanCtrl = TextEditingController();
 
   int? _selectedAsetId;
+  int? _selectedTeknisiId;
   String _intervalTipe = 'BULAN';
   DateTime _tanggalBerikutnya = DateTime.now().add(const Duration(days: 30));
   bool _isLoading = false;
@@ -86,6 +88,11 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
       return;
     }
 
+    if (_selectedTeknisiId == null) {
+      AppToast.error(context, 'Pilih penanggung jawab teknisi terlebih dahulu.');
+      return;
+    }
+
     final intervalNilai = int.tryParse(_intervalNilaiCtrl.text.trim()) ?? 1;
     if (intervalNilai <= 0) {
       AppToast.error(context, 'Interval waktu pemeliharaan minimal 1.');
@@ -104,6 +111,7 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
         intervalNilai: intervalNilai,
         intervalTipe: _intervalTipe,
         tanggalBerikutnya: fmtTanggal,
+        teknisiId: _selectedTeknisiId!,
         catatan: _catatanCtrl.text.trim(),
       );
 
@@ -129,6 +137,7 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
   @override
   Widget build(BuildContext context) {
     final katalogAsetAsync = ref.watch(rekamMedisKatalogProvider);
+    final teknisiListAsync = ref.watch(teknisiListProvider);
 
     return AppBottomSheetWrapper(
       maxHeightFactor: 0.88,
@@ -341,7 +350,49 @@ class _FormTambahJadwalSheetState extends ConsumerState<FormTambahJadwalSheet> {
               ),
               const SizedBox(height: 14),
 
-              // 5. Catatan / Instruksi
+              // 5. Penanggung Jawab Teknisi
+              Text(
+                'Penanggung Jawab Teknisi *',
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+              ),
+              const SizedBox(height: 6),
+              teknisiListAsync.when(
+                data: (items) {
+                  final validSelectedId =
+                      items.any((t) => t.id == _selectedTeknisiId) ? _selectedTeknisiId : null;
+                  return DropdownButtonFormField<int>(
+                    initialValue: validSelectedId,
+                    isExpanded: true,
+                    itemHeight: null,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      hintText: 'Pilih penanggung jawab teknisi...',
+                    ),
+                    items: items.map((t) {
+                      final label = t.email.isNotEmpty ? '${t.nama} (${t.email})' : t.nama;
+                      return DropdownMenuItem<int>(
+                        value: t.id,
+                        child: Text(
+                          label,
+                          style: Theme.of(context).textTheme.bodySmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (val) => setState(() => _selectedTeknisiId = val),
+                    validator: (val) => val == null ? 'Penanggung jawab teknisi wajib dipilih' : null,
+                  );
+                },
+                loading: () => const LinearProgressIndicator(),
+                error: (err, _) => Text(
+                  userErrorMessage(err, action: 'memuat daftar teknisi'),
+                  style: Theme.of(context).textTheme.bodySmall!.copyWith(color: AppColors.danger),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 6. Catatan / Instruksi
               Text(
                 'Catatan / Instruksi Kerja (Opsional)',
                 style: Theme.of(context).textTheme.labelSmall!.copyWith(fontWeight: FontWeight.w700,  color: AppColors.textPrimary),
