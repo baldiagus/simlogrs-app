@@ -26,6 +26,7 @@ import 'package:simlog_mobile/features/maintenance/presentation/providers/mainte
 import 'package:simlog_mobile/features/maintenance/presentation/providers/tiket_maintenance_provider.dart';
 import 'package:simlog_mobile/features/maintenance/data/models/tiket_maintenance_model.dart';
 import 'package:simlog_mobile/features/maintenance/data/models/spk_header_model.dart';
+import 'package:simlog_mobile/features/dashboard/presentation/widgets/dashboard_shortcut_layout.dart';
 import 'package:simlog_mobile/features/dashboard/presentation/widgets/gudang_shortcut_grid.dart';
 import 'package:simlog_mobile/features/dashboard/presentation/widgets/ipsrs_shortcut_grid.dart';
 import 'package:simlog_mobile/features/pengadaan/presentation/screens/pengadaan_hub_screen.dart';
@@ -296,4 +297,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LaporRusakHubScreen), findsOneWidget);
   });
+
+  for (final user in [karuUser, gudangUser, teknisiUser, manajemenUser, superadminUser]) {
+    testWidgets('${user.roles.first}: semua DashboardShortcutCard di beranda punya lebar konsisten dan tinggi sama per baris',
+        (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createWidgetForUser(user));
+      await tester.pumpAndSettle();
+
+      final cardFinder = find.byType(DashboardShortcutCard);
+      expect(cardFinder, findsAtLeastNWidgets(2));
+
+      final rects = <Rect>[];
+      for (var i = 0; i < tester.widgetList(cardFinder).length; i++) {
+        rects.add(tester.getRect(cardFinder.at(i)));
+      }
+
+      // Semua kartu pintasan di beranda harus punya lebar yang sama persis
+      final expectedWidth = rects.first.width;
+      for (final rect in rects) {
+        expect(rect.width, closeTo(expectedWidth, 0.5));
+      }
+
+      // Kartu pada baris yang sama (top sama) harus punya tinggi yang sama persis
+      for (var i = 0; i < rects.length; i++) {
+        for (var j = i + 1; j < rects.length; j++) {
+          if ((rects[i].top - rects[j].top).abs() < 1.0) {
+            expect(rects[i].height, closeTo(rects[j].height, 0.5));
+          }
+        }
+      }
+    });
+  }
 }

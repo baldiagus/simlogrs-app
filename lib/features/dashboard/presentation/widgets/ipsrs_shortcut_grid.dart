@@ -37,8 +37,7 @@ class IpsrsShortcutGrid extends ConsumerWidget {
         const SizedBox(height: 12),
         DashboardShortcutLayout(
           children: [
-            _buildIpsrsMiniCard(
-              context: context,
+            DashboardShortcutCard(
               title: isKepalaTeknisi ? 'Semua SPK' : 'Tugas SPK',
               subtitle: isKepalaTeknisi ? 'Monitoring SPK Aktif' : 'Surat Perintah Kerja',
               icon: LucideIcons.clipboardCheck,
@@ -54,8 +53,7 @@ class IpsrsShortcutGrid extends ConsumerWidget {
                 ),
               ),
             ),
-            _buildIpsrsMiniCard(
-              context: context,
+            DashboardShortcutCard(
               title: 'Lembar Kerja',
               subtitle: 'Log fisik & suku cadang',
               icon: LucideIcons.wrench,
@@ -72,8 +70,7 @@ class IpsrsShortcutGrid extends ConsumerWidget {
                 ),
               ),
             ),
-            _buildIpsrsMiniCard(
-              context: context,
+            DashboardShortcutCard(
               title: 'Jadwal Preventif',
               subtitle: 'Kalender servis berkala',
               icon: LucideIcons.calendarClock,
@@ -84,8 +81,7 @@ class IpsrsShortcutGrid extends ConsumerWidget {
                 MaterialPageRoute(builder: (_) => const JadwalPreventifScreen()),
               ),
             ),
-            _buildIpsrsMiniCard(
-              context: context,
+            DashboardShortcutCard(
               title: 'Rekam Medis Aset',
               subtitle: 'Histori & kelaikan alat',
               icon: LucideIcons.stethoscope,
@@ -99,61 +95,6 @@ class IpsrsShortcutGrid extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-
-  /// Membangun satu kartu mini pintasan IPSRS berisi ikon, judul, dan subjudul yang dapat diketuk.
-  Widget _buildIpsrsMiniCard({
-    required BuildContext context,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color iconColor,
-    required Color bgColor,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(15, 23, 42, 0.02),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, color: iconColor, size: 16),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

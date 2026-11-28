@@ -154,83 +154,18 @@ class QuickActionGrid extends StatelessWidget {
         const SizedBox(height: 12),
         DashboardShortcutLayout(
           children: [
-            for (final item in items) _TactileActionCard(item: item),
+            for (final item in items)
+              DashboardShortcutCard(
+                title: item.title,
+                subtitle: item.subtitle,
+                icon: item.icon,
+                iconColor: item.iconColor,
+                bgColor: item.bgColor,
+                onTap: item.onTap,
+              ),
           ],
         ),
       ],
-    );
-  }
-
-}
-
-class _TactileActionCard extends StatefulWidget {
-  final _QuickActionItem item;
-  const _TactileActionCard({required this.item});
-
-  /// Membuat state untuk animasi tekan pada kartu aksi.
-  @override
-  State<_TactileActionCard> createState() => _TactileActionCardState();
-}
-
-class _TactileActionCardState extends State<_TactileActionCard> {
-  bool _isPressed = false;
-
-  /// Membangun kartu aksi dengan animasi skala saat ditekan agar terasa responsif.
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: _isPressed ? 0.97 : 1.0,
-      duration: const Duration(milliseconds: 140),
-      curve: Curves.easeOutCubic,
-      child: InkWell(
-        onTap: widget.item.onTap,
-        onTapDown: (_) => setState(() => _isPressed = true),
-        onTapUp: (_) => setState(() => _isPressed = false),
-        onTapCancel: () => setState(() => _isPressed = false),
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(15, 23, 42, 0.03),
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: widget.item.bgColor,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  widget.item.icon,
-                  color: widget.item.iconColor,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                widget.item.title,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 3),
-              Text(
-                widget.item.subtitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

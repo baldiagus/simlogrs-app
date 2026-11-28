@@ -148,7 +148,7 @@ class DashboardGudangView extends ConsumerWidget {
             );
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
 
         // 6. Live Activity Feed Pergudangan
         LiveActivityFeed(

@@ -43,8 +43,7 @@ class GudangShortcutGrid extends ConsumerWidget {
         const SizedBox(height: 12),
         DashboardShortcutLayout(
           children: [
-            _buildGudangMiniCard(
-              context: context,
+            DashboardShortcutCard(
               title: 'Monitoring FEFO',
               subtitle: 'Kedaluwarsa & ROP',
               icon: LucideIcons.hourglass,
@@ -55,8 +54,7 @@ class GudangShortcutGrid extends ConsumerWidget {
                 MaterialPageRoute(builder: (_) => const FefoMonitoringScreen()),
               ),
             ),
-            _buildGudangMiniCard(
-              context: context,
+            DashboardShortcutCard(
               title: 'Buku Mutasi',
               subtitle: 'Pergerakan stok riil',
               icon: LucideIcons.fileSpreadsheet,
@@ -68,8 +66,7 @@ class GudangShortcutGrid extends ConsumerWidget {
               ),
             ),
             if (!isPetugasGudang)
-              _buildGudangMiniCard(
-                context: context,
+              DashboardShortcutCard(
                 title: 'Stock Opname',
                 subtitle: 'Hitung fisik di rak',
                 icon: LucideIcons.clipboardCheck,
@@ -81,8 +78,7 @@ class GudangShortcutGrid extends ConsumerWidget {
                 ),
               ),
             if (!isPetugasGudang && canOtorisasi)
-              _buildGudangMiniCard(
-                context: context,
+              DashboardShortcutCard(
                 title: 'Otorisasi Selisih',
                 subtitle: 'Penyesuaian saldo',
                 icon: LucideIcons.shieldCheck,
@@ -96,51 +92,6 @@ class GudangShortcutGrid extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-
-  /// Membangun satu kartu mini pintasan gudang berisi ikon, judul, dan subjudul yang dapat diketuk.
-  Widget _buildGudangMiniCard({
-    required BuildContext context,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color iconColor,
-    required Color bgColor,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, color: iconColor, size: 16),
-            ),
-            const SizedBox(height: 8),
-            Text(title, style: Theme.of(context).textTheme.labelMedium),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
