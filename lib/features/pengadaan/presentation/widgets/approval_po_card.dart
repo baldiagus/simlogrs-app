@@ -231,14 +231,22 @@ class _PoDetailField extends StatelessWidget {
     final text = value?.trim();
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary)),
-          const SizedBox(height: 2),
-          Text(text == null || text.isEmpty || text == '-'
-              ? 'Tidak tersedia' : text),
+          Expanded(
+            flex: 2,
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(text == null || text.isEmpty || text == '-'
+                ? 'Tidak tersedia' : text,
+              style: Theme.of(context).textTheme.bodySmall),
+          ),
         ],
       ),
     );

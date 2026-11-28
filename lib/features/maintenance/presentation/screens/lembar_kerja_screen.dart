@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -196,7 +197,7 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen> {
 
                       // Jam Kerja Row
                       LayoutBuilder(builder: (context, constraints) {
-                        final width = constraints.maxWidth < 400 * MediaQuery.textScalerOf(context).scale(1)
+                        final width = constraints.maxWidth < 260 * MediaQuery.textScalerOf(context).scale(1)
                             ? constraints.maxWidth : (constraints.maxWidth - 12) / 2;
                         return Wrap(
                         spacing: 12,
@@ -252,7 +253,7 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen> {
                       ),
                       const SizedBox(height: 8),
                       LayoutBuilder(builder: (context, constraints) {
-                        final width = constraints.maxWidth < 440 * MediaQuery.textScalerOf(context).scale(1)
+                        final width = constraints.maxWidth < 280 * MediaQuery.textScalerOf(context).scale(1)
                             ? constraints.maxWidth : (constraints.maxWidth - 16) / 3;
                         return Wrap(
                           spacing: 8,
@@ -349,10 +350,8 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen> {
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(color: AppColors.border),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Column(
+                            child: AppQuantityRow(
+                              information: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
@@ -366,8 +365,7 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen> {
                                       ),
                                     ],
                                   ),
-                                const SizedBox(height: 8),
-                                AppQuantityStepper(
+                              control: AppQuantityStepper(
                                   value: p['jumlah'] as int,
                                   min: 1,
                                   max: stok,
@@ -386,7 +384,6 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen> {
                                     }
                                   },
                                 ),
-                              ],
                             ),
                           );
                         }),
@@ -432,8 +429,9 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen> {
         onTap: () => setState(() => _hasil = val),
         borderRadius: BorderRadius.circular(10),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          constraints: BoxConstraints(minHeight: 24 + Theme.of(context).textTheme.labelSmall!.fontSize! * MediaQuery.textScalerOf(context).scale(1) * 2.8),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
             color: isSelected ? bg : AppColors.surface,
             borderRadius: BorderRadius.circular(10),

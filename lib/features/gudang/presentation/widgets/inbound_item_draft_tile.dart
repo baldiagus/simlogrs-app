@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -85,33 +86,26 @@ class InboundItemDraftTile extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Keep quantity input separate from its label on narrow item cards.
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
+          AppQuantityRow(
+            information: Text(
                   'Satuan: ${draft.poItem.satuan}',
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textSecondary,
                   ),
                 ),
-              const SizedBox(height: 6),
-              AppQuantityStepper(
+            control: AppQuantityStepper(
                 value: draft.jumlahDiterima,
                 min: 0,
                 max: draft.poItem.sisaKebutuhan,
                 onChanged: onQuantityChanged,
               ),
-            ],
           ),
           const SizedBox(height: 12),
 
           // 2b. Jumlah Rusak: 0 <= rusak <= jumlah diterima (sama dengan validasi backend)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Column(
+          AppQuantityRow(
+            information: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -128,8 +122,7 @@ class InboundItemDraftTile extends StatelessWidget {
                     ),
                   ],
                 ),
-              const SizedBox(height: 6),
-              AppQuantityStepper(
+            control: AppQuantityStepper(
                 key: const ValueKey('jumlah-rusak-stepper'),
                 value: draft.jumlahRusak,
                 min: 0,
@@ -140,7 +133,6 @@ class InboundItemDraftTile extends StatelessWidget {
                   onRusakChanged?.call(clamped);
                 },
               ),
-            ],
           ),
           const SizedBox(height: 14),
           const Divider(height: 1, color: AppColors.border),

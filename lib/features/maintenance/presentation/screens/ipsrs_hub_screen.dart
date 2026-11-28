@@ -231,7 +231,7 @@ class _IpsrsHubScreenState extends ConsumerState<IpsrsHubScreen>
               backgroundColor: AppColors.primaryPurple,
               foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.plus, size: 18),
-              label: Text('Lapor Kerusakan', style: Theme.of(context).textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700)),
+              label: Text('Lapor Kerusakan', style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
             ),
       body: _canViewSpk
           ? TabBarView(

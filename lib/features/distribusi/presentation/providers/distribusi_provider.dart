@@ -19,10 +19,14 @@ final distribusiRepositoryProvider = Provider<DistribusiRepository>((ref) {
 class KatalogAmprahFilterParams {
   final String query;
   final int? gudangId;
+  final String? tipe;
+  final int page;
 
   const KatalogAmprahFilterParams({
     this.query = '',
     this.gudangId,
+    this.tipe,
+    this.page = 1,
   });
 
   @override
@@ -31,10 +35,10 @@ class KatalogAmprahFilterParams {
       other is KatalogAmprahFilterParams &&
           runtimeType == other.runtimeType &&
           query == other.query &&
-          gudangId == other.gudangId;
+          gudangId == other.gudangId && tipe == other.tipe && page == other.page;
 
   @override
-  int get hashCode => query.hashCode ^ gudangId.hashCode;
+  int get hashCode => Object.hash(query, gudangId, tipe, page);
 }
 
 /// Memuat katalog barang amprah berdasarkan [params] (kata kunci dan gudang); otomatis dibuang saat tidak dipakai.
@@ -44,6 +48,8 @@ final katalogAmprahProvider =
   return await repository.getKatalogBarang(
     cari: params.query.isEmpty ? null : params.query,
     gudangId: params.gudangId,
+    tipe: params.tipe,
+    page: params.page,
   );
 });
 

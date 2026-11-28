@@ -1,3 +1,4 @@
+import 'audit_filter_toolbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simlog_mobile/core/models/pagination_meta.dart';
@@ -69,75 +70,23 @@ class _AuditTrailTabState extends ConsumerState<AuditTrailTab> {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          color: AppColors.surface,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-                TextField(
-                  controller: _trailSearchCtrl,
-                  decoration: InputDecoration(
-                    hintText: 'Cari referensi, pengguna, IP...',
-                    prefixIcon: const Icon(LucideIcons.search, size: 16),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    isDense: true,
-                    filled: true,
-                    fillColor: AppColors.canvas,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onSubmitted: (_) => _applyFilter(),
-                ),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final action in <String?>[
-                      null, 'TAMBAH', 'UBAH', 'HAPUS',
-                      'APPROVE', 'REJECT', 'ADJUSTMENT',
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: ChoiceChip(
-                          label: Text(action == null
-                              ? 'Semua Aksi'
-                              : AuditPresentation.action(action)),
-                          selected: _trailAksi == action,
-                          showCheckmark: false,
-                          selectedColor: AppColors.primaryPurple,
-                          backgroundColor: AppColors.canvas,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          side: BorderSide(
-                            color: _trailAksi == action
-                                ? AppColors.primaryPurple
-                                : AppColors.border,
-                          ),
-                          labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: _trailAksi == action
-                                ? AppColors.surface
-                                : AppColors.textSecondary,
-                            fontWeight: _trailAksi == action
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                          onSelected: (_) {
-                            if (_trailAksi == action) return;
-                            setState(() => _trailAksi = action);
-                            _applyFilter();
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        AuditFilterToolbar(
+          controller: _trailSearchCtrl,
+          hint: 'Cari referensi, pengguna, IP…',
+          groups: {
+            'Aksi': {
+              '': 'Semua Aksi',
+              for (final action in ['TAMBAH', 'UBAH', 'HAPUS', 'APPROVE', 'REJECT', 'ADJUSTMENT'])
+                action: AuditPresentation.action(action),
+            },
+          },
+          values: [_trailAksi ?? ''],
+          defaults: const [''],
+          onSearch: _applyFilter,
+          onApply: (values) {
+            setState(() => _trailAksi = values[0].isEmpty ? null : values[0]);
+            _applyFilter();
+          },
         ),
         Expanded(
           child: _buildBody(trailState),

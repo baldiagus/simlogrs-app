@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../shared/widgets/app_quantity_stepper.dart';
@@ -54,6 +55,8 @@ class PrCartItemTile extends StatelessWidget {
                   children: [
                     Text(
                       item.barang.nama,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall!.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -61,7 +64,7 @@ class PrCartItemTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${item.barang.kode} • ${item.barang.kategori} (${item.barang.satuan})',
+                      item.barang.kode,
                       style: Theme.of(context).textTheme.labelSmall!.copyWith(color: AppColors.textSecondary, fontFamily: 'JetBrains Mono'),
                     ),
                   ],
@@ -79,19 +82,16 @@ class PrCartItemTile extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Stepper & Satuan
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Satuan: ${item.barang.satuan}',
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+          // Satuan dan pengatur jumlah sejajar tanpa detail berulang.
+          AppQuantityRow(
+            information: Text(
+                  item.barang.satuan,
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              AppQuantityStepper(
+            control: AppQuantityStepper(
                 value: item.jumlah,
                 min: 1,
                 // Jumlah di bawah 1 menghapus item; selain itu memperbarui jumlah.
@@ -103,7 +103,6 @@ class PrCartItemTile extends StatelessWidget {
                   }
                 },
               ),
-            ],
           ),
         ],
       ),

@@ -226,7 +226,7 @@ class _RiwayatPrScreenState extends ConsumerState<RiwayatPrScreen> {
               icon: const Icon(LucideIcons.plus, size: 18),
               label: Text(
                 'Ajukan PR Baru',
-                style: Theme.of(context).textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
             )
           : null,

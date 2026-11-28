@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/app_quantity_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -69,11 +70,8 @@ class ModalPengalihanAsetTahap2Card extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
+            child: AppQuantityRow(
+              information: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -89,16 +87,13 @@ class ModalPengalihanAsetTahap2Card extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                AppQuantityStepper(
+              control: AppQuantityStepper(
                   key: const Key('stepper_jumlah_aset'),
                   value: quantity.clamp(1, maxAvailable),
                   min: 1,
                   max: maxAvailable,
                   onChanged: onQuantityChanged,
                 ),
-              ],
             ),
           ),
           const SizedBox(height: 12),

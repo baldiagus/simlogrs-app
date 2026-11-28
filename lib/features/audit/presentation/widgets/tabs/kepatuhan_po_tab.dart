@@ -1,3 +1,4 @@
+import 'audit_filter_toolbar.dart';
 import '../../../../../core/network/user_error_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,46 +45,22 @@ class _KepatuhanPoTabState extends ConsumerState<KepatuhanPoTab> {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          color: AppColors.surface,
-          child: Column(
-            children: [
-              TextField(
-                controller: _poSearchCtrl,
-                decoration: InputDecoration(
-                  hintText: 'Cari kode PO atau nama vendor...',
-                  prefixIcon: const Icon(LucideIcons.search, size: 16),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.canvas,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onSubmitted: (val) {
-                  ref.read(kepatuhanPoSearchProvider.notifier).state = val;
-                },
-              ),
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildPoFilterChip('SEMUA', 'Semua PO', currentFilter),
-                    const SizedBox(width: 6),
-                    _buildPoFilterChip('TANPA_PR', 'Tanpa PR (Mayor)', currentFilter),
-                    const SizedBox(width: 6),
-                    _buildPoFilterChip('TERLAMBAT', 'Terlambat Kirim', currentFilter),
-                    const SizedBox(width: 6),
-                    _buildPoFilterChip('SELISIH_RCV', 'Selisih Diterima', currentFilter),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        AuditFilterToolbar(
+          controller: _poSearchCtrl,
+          hint: 'Cari PO / vendor…',
+          groups: const {
+            'Kepatuhan PO': {
+              'SEMUA': 'Semua PO', 'TANPA_PR': 'Tanpa PR (Mayor)',
+              'TERLAMBAT': 'Terlambat Kirim', 'SELISIH_RCV': 'Selisih Diterima',
+            },
+          },
+          values: [currentFilter],
+          defaults: const ['SEMUA'],
+          onSearch: () => ref.read(kepatuhanPoSearchProvider.notifier).state = _poSearchCtrl.text.trim(),
+          onApply: (values) {
+            ref.read(kepatuhanPoSearchProvider.notifier).state = _poSearchCtrl.text.trim();
+            ref.read(kepatuhanPoFilterProvider.notifier).state = values[0];
+          },
         ),
         Expanded(
           child: poListAsync.when(
@@ -119,28 +96,6 @@ class _KepatuhanPoTabState extends ConsumerState<KepatuhanPoTab> {
     );
   }
 
-  /// Membangun chip filter anomali PO; chip [current] ditandai terpilih dan ketukan mengubah filter.
-  Widget _buildPoFilterChip(String value, String label, String current) {
-    final isSelected = value == current;
-    return InkWell(
-      onTap: () {
-        ref.read(kepatuhanPoFilterProvider.notifier).state = value;
-      },
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryPurple : AppColors.canvas,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: isSelected ? AppColors.primaryPurple : AppColors.border),
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: isSelected ? AppColors.surface : AppColors.textSecondary, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500),
-        ),
-      ),
-    );
-  }
 
   /// Membangun kartu PO beserta tag anomali; auditor mendapat tombol untuk menerbitkan CAPA.
   Widget _buildKepatuhanPoCard(KepatuhanPoModel po, bool isAuditor) {

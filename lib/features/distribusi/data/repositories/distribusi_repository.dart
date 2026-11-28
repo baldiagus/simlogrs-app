@@ -11,13 +11,15 @@ class DistribusiRepository {
   DistribusiRepository(this._client);
 
   /// Mengambil katalog barang yang bisa diamprah, difilter kata kunci [cari] dan gudang asal [gudangId].
-  Future<List<BarangAmprahKatalogModel>> getKatalogBarang({String? cari, int? gudangId}) async {
+  Future<List<BarangAmprahKatalogModel>> getKatalogBarang({String? cari, int? gudangId, String? tipe, int page = 1}) async {
     try {
       final response = await _client.dio.get(
         '/distribusi/katalog-barang',
         queryParameters: {
           if (cari != null && cari.trim().isNotEmpty) 'cari': cari.trim(),
           if (gudangId != null) 'gudang_id': gudangId,
+          if (tipe != null) 'tipe': tipe,
+          'page': page,
         },
       );
 

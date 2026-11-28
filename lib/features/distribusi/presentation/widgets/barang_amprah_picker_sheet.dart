@@ -30,12 +30,14 @@ class BarangAmprahPickerSheet extends ConsumerStatefulWidget {
 
 class _BarangAmprahPickerSheetState extends ConsumerState<BarangAmprahPickerSheet> {
   String _query = '';
+  String? _tipe;
+  int _page = 1;
 
   /// Membangun sheet katalog: header, kolom pencarian, dan daftar barang dari provider
   /// sesuai kata kunci (loading, error, kosong, data).
   @override
   Widget build(BuildContext context) {
-    final params = KatalogAmprahFilterParams(query: _query, gudangId: widget.gudangId);
+    final params = KatalogAmprahFilterParams(query: _query, gudangId: widget.gudangId, tipe: _tipe, page: _page);
     final katalogAsync = ref.watch(katalogAmprahProvider(params));
 
     return Container(
@@ -69,7 +71,7 @@ class _BarangAmprahPickerSheetState extends ConsumerState<BarangAmprahPickerShee
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Katalog Barang Amprah',
+                        'Katalog Komoditas Amprah',
                         style: Theme.of(context).textTheme.titleMedium!.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -102,13 +104,18 @@ class _BarangAmprahPickerSheetState extends ConsumerState<BarangAmprahPickerShee
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: AppSearchBar(
-              hint: 'Cari nama barang, kode SKU, atau kategori...',
+              hint: 'Cari komoditas atau kode…',
               // Simpan kata kunci pencarian (dipangkas) agar katalog difilter ulang.
-              onChanged: (v) => setState(() => _query = v.trim()),
+              onChanged: (v) => setState(() { _query = v.trim(); _page = 1; }),
               // Kosongkan kata kunci agar seluruh katalog tampil kembali.
-              onClear: () => setState(() => _query = ''),
+              onClear: () => setState(() { _query = ''; _page = 1; }),
             ),
           ),
+          Wrap(spacing: 8, children: [
+            for (final entry in const {'': 'Semua', 'BARANG': 'Barang', 'ASET': 'Aset'}.entries)
+              ChoiceChip(label: Text(entry.value), selected: (_tipe ?? '') == entry.key,
+                onSelected: (_) => setState(() { _tipe = entry.key.isEmpty ? null : entry.key; _page = 1; })),
+          ]),
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.border),
 
@@ -120,7 +127,7 @@ class _BarangAmprahPickerSheetState extends ConsumerState<BarangAmprahPickerShee
                 if (list.isEmpty) {
                   return const EmptyStateView(
                     icon: LucideIcons.packageSearch,
-                    title: 'Barang Tidak Ditemukan',
+                    title: 'Komoditas Tidak Ditemukan',
                     message: 'Tidak ada komoditas logistik yang sesuai dengan pencarian Anda.',
                   );
                 }
@@ -269,6 +276,11 @@ class _BarangAmprahPickerSheetState extends ConsumerState<BarangAmprahPickerShee
               ),
             ),
           ),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton(tooltip: 'Halaman sebelumnya', onPressed: _page > 1 && !katalogAsync.isLoading ? () => setState(() => _page--) : null, icon: const Icon(Icons.chevron_left)),
+            Text('Halaman $_page'),
+            IconButton(tooltip: 'Halaman berikutnya', onPressed: (katalogAsync.asData?.value.length ?? 0) == 50 ? () => setState(() => _page++) : null, icon: const Icon(Icons.chevron_right)),
+          ]),
         ],
       ),
     );

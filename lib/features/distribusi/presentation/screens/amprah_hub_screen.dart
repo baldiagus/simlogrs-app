@@ -114,7 +114,7 @@ class _AmprahHubScreenState extends ConsumerState<AmprahHubScreen>
               backgroundColor: AppColors.primaryPurple,
               foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.plus, size: 18),
-              label: Text('Ajukan Amprah', style: Theme.of(context).textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700)),
+              label: Text('Ajukan Amprah', style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
             )
           : null,
       body: TabBarView(
