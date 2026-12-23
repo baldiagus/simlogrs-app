@@ -17,8 +17,9 @@ Status proyek: **Selesai (Production Ready)** — 542 pengujian otomatis lolos, 
 6. [Konfigurasi Lingkungan (`dart_defines`)](#konfigurasi-lingkungan-dart_defines)
 7. [Menjalankan Aplikasi](#menjalankan-aplikasi)
 8. [Build & Distribusi](#build--distribusi)
-9. [Pengujian & Verifikasi Kualitas](#pengujian--verifikasi-kualitas)
-10. [Dokumentasi Terkait](#dokumentasi-terkait)
+9. [Persiapan Jaringan Wi-Fi & Troubleshooting](#persiapan-jaringan-wi-fi--troubleshooting)
+10. [Pengujian & Verifikasi Kualitas](#pengujian--verifikasi-kualitas)
+11. [Dokumentasi Terkait](#dokumentasi-terkait)
 
 ---
 
@@ -161,11 +162,17 @@ simlogrs-app/
 
 Konfigurasi runtime didefinisikan lewat file JSON terpisah agar kredensial atau alamat IP tidak tercampur ke riwayat Git:
 
-1. Buat file `dart_defines/dev.json` dari template:
+1. Buat file konfigurasi dari template:
    ```sh
    cp dart_defines/dev.example.json dart_defines/dev.json
+   cp dart_defines/wifi.example.json dart_defines/wifi.json
    ```
-2. Sesuaikan isi `dart_defines/dev.json`:
+2. Pilih file sesuai target koneksi:
+   | File | Target Koneksi | Contoh `API_BASE_URL` |
+   |---|---|---|
+   | `dart_defines/dev.json` | Web (Chrome) atau Android via USB (`adb reverse`) | `http://127.0.0.1:8000/api/v1` |
+   | `dart_defines/wifi.json` | Android di Wi-Fi LAN yang sama, atau HTTPS (ngrok/domain RS) | `https://<domain>/api/v1` atau `http://<IP_LAN>:8000/api/v1` |
+3. Format isi file JSON:
    ```json
    {
      "API_BASE_URL": "http://192.168.0.65:8000/api/v1",
@@ -173,11 +180,17 @@ Konfigurasi runtime didefinisikan lewat file JSON terpisah agar kredensial atau 
      "RECEIVE_TIMEOUT": "15000"
    }
    ```
-3. Opsi file konfigurasi:
-   - `dart_defines/dev.json`: Digunakan untuk koneksi via kabel data USB atau emulator.
-   - `dart_defines/wifi.json`: Digunakan untuk koneksi nirkabel Wi-Fi LAN antara gawai fisik dan PC server.
+   Opsional untuk produksi HTTPS: `"SSL_FINGERPRINT"` (SHA-256 sertifikat server, dipakai oleh `lib/core/network/dio_client.dart`).
 
-> **Catatan**: Nilai `--dart-define` dibundel saat proses kompilasi. Jika mengubah alamat IP pada file konfigurasi, lakukan kompilasi ulang (bukan sekadar hot reload).
+4. **Cara mengetahui IP LAN server web** (jika tidak memakai domain/ngrok):
+   - **Windows:** jalankan `ipconfig` di PowerShell/CMD, ambil *IPv4 Address* dari adapter Wi-Fi/Ethernet yang aktif.
+   - **Linux/macOS:** jalankan `hostname -I` atau `ifconfig`.
+
+> **Catatan Penting (Compile-time):** Nilai `--dart-define` dikunci saat proses kompilasi/build. Jika IP server atau URL ngrok berubah, aplikasi/APK **wajib di-build ulang** (bukan sekadar hot reload).
+
+> **Catatan Keamanan Android (`cleartext HTTP`):** File `android/app/src/main/res/xml/network_security_config.xml` secara default **memblokir semua `http://`** kecuali `10.0.2.2`, `127.0.0.1`, dan `localhost`.
+> - **Disarankan (UAT & Produksi):** Gunakan **HTTPS** (domain resmi RS, Cloudflare Tunnel, atau ngrok) agar aman dan bisa dipakai di jaringan mana pun tanpa perubahan konfigurasi.
+> - **Jika wajib `http://<IP_LAN>:8000` di Wi-Fi lokal:** tambahkan `<domain includeSubdomains="false">IP_LAN_SERVER</domain>` ke `network_security_config.xml`, lalu build ulang APK. Jangan gunakan HTTP polos untuk produksi.
 
 ---
 
@@ -218,33 +231,55 @@ Profil peluncuran sudah siap di `.vscode/launch.json`:
 
 ## Build & Distribusi
 
+> **Penting:** Untuk APK yang dipasang ke ponsel fisik tanpa kabel USB, gunakan **`dart_defines/wifi.json`** (berisi IP LAN atau URL HTTPS produksi/ngrok), **bukan** `dev.json` yang menunjuk ke `127.0.0.1`.
+
 ### 1. Build Web Rilis
 ```sh
 flutter build web --release --dart-define-from-file=dart_defines/dev.json
 ```
-Hasil build berada di direktori `build/web/`.
+Hasil build berada di direktori `build/web/`. Jika web di-host di domain/IP lain, pastikan origin tersebut sudah ditambahkan ke `CORS_ALLOWED_ORIGINS` di `.env` backend (`simlog-fix2`).
 
 ### 2. Build Android APK Rilis
 ```sh
-flutter build apk --release --dart-define-from-file=dart_defines/dev.json
+flutter build apk --release --dart-define-from-file=dart_defines/wifi.json
 ```
 Hasil paket APK berada di `build/app/outputs/flutter-apk/app-release.apk`.
 
 ### 3. Build APK Hemat Ukuran (*Split Per ABI*)
 ```sh
-flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines/dev.json
+flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines/wifi.json
 ```
 Menghasilkan APK terpisah untuk arsitektur `armeabi-v7a`, `arm64-v8a`, dan `x86_64`.
 
 ### 4. Build Android App Bundle (AAB untuk Google Play Store)
 ```sh
-flutter build appbundle --release --dart-define-from-file=dart_defines/dev.json
+flutter build appbundle --release --dart-define-from-file=dart_defines/wifi.json
 ```
 
 ### 5. Pasang Langsung ke Ponsel via ADB
 ```sh
 adb install -r -d build/app/outputs/flutter-apk/app-release.apk
 ```
+
+---
+
+## Persiapan Jaringan Wi-Fi & Troubleshooting
+
+Sebelum membagikan APK untuk pengujian via Wi-Fi LAN, pastikan:
+1. **Satu jaringan Wi-Fi / subnet:** HP pengguna dan PC server web terhubung ke Wi-Fi yang sama (bukan *Guest Wi-Fi* yang terisolasi).
+2. **Router tidak mengisolasi klien:** fitur *AP Isolation / Client Isolation* pada router dimatikan.
+3. **Firewall server terbuka:** izinkan *Inbound* port `8000` (TCP) pada Windows Firewall untuk profil *Private Network*.
+4. **Backend aktif:** container Docker `simrslogv2-web` dan `simrslogv2-app` berjalan.
+5. **Uji cepat dari browser HP:** buka `http://<IP_LAN>:8000/api/v1/health` (atau `https://<domain>/api/v1/health`). Jika muncul JSON dengan `"sukses": true`, HP siap menggunakan APK.
+
+### Kendala Umum
+- **"Server tidak dapat dihubungi" di APK:**
+  - Pastikan HP tersambung ke Wi-Fi yang benar (bukan paket data saat memakai IP lokal).
+  - Cek apakah IP server berubah setelah restart (untuk jangka panjang, gunakan **DHCP reservation / IP statis** di router atau **domain HTTPS**).
+  - Jika memakai `http://<IP_LAN>`, pastikan IP tersebut sudah diizinkan di `android/app/src/main/res/xml/network_security_config.xml` lalu APK sudah di-rebuild.
+- **Berjalan via `adb` tapi gagal di APK rilis:** pastikan APK tidak di-build dengan `dev.json` (`127.0.0.1`).
+- **Gagal request di Flutter Web (CORS error):** daftarkan origin Flutter Web di `CORS_ALLOWED_ORIGINS` pada `.env` backend `simlog-fix2`, lalu jalankan `docker compose exec app php artisan config:clear`.
+- **Agar pengguna akhir tidak perlu mengurus IP:** gunakan domain tetap HTTPS (produksi/ngrok) atau IP statis + DNS lokal untuk intranet rumah sakit.
 
 ---
 
@@ -277,4 +312,4 @@ Dokumentasi rancangan dan panduan UAT lengkap tersimpan pada folder [`docs/`](./
 - [`docs/NOTIFICATION_CONTRACT.md`](./docs/NOTIFICATION_CONTRACT.md) — Kontrak muatan notifikasi FCM & perutean layar.
 - [`docs/FIREBASE_SETUP.md`](./docs/FIREBASE_SETUP.md) — Panduan konfigurasi proyek Firebase Cloud Messaging.
 - [`docs/uat-mobile.md`](./docs/uat-mobile.md) — Rangkuman skenario User Acceptance Testing (UAT).
-- [`docs/uat-mobile-01-superadmin.md`](./docs/uat-mobile-01-superadmin.md) s/d [`docs/uat-mobile-11-auditor.md`](./docs/uat-mobile-10-auditor.md) — Lembar verifikasi UAT per peran pengguna.
+- [`docs/uat-mobile-01-superadmin.md`](./docs/uat-mobile-01-superadmin.md) s/d [`docs/uat-mobile-10-auditor.md`](./docs/uat-mobile-10-auditor.md) — Lembar verifikasi UAT per peran pengguna.
